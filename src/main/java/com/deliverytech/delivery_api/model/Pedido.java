@@ -53,6 +53,7 @@ public class Pedido {
     @Enumerated(EnumType.STRING)
     private StatusPedidos status;
 
+
     @JsonIgnore
     @ManyToOne(fetch=FetchType.LAZY)
     @JoinColumn(name="cliente_id")
