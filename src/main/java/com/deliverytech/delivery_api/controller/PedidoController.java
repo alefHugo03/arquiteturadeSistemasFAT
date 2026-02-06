@@ -9,13 +9,10 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.deliverytech.delivery_api.dto.requests.PedidoDTO;
 import com.deliverytech.delivery_api.dto.responses.PedidoResponseDTO;
-import com.deliverytech.delivery_api.enums.StatusPedidos;
-import com.deliverytech.delivery_api.model.Pedido;
 import com.deliverytech.delivery_api.service.PedidoService;
 
 import jakarta.validation.Valid;
@@ -31,7 +28,7 @@ public class PedidoController {
 
     @PostMapping("/criar")
     public ResponseEntity<PedidoResponseDTO> criarPedido(@RequestBody @Valid PedidoDTO dto){
-        return ResponseEntity.ok(pedidoService.criarPedido(dto));
+        return ResponseEntity.ok(pedidoService.criarPedido(dto)); 
     }
 
     @PutMapping("/{id}/confirmar")
@@ -44,9 +41,14 @@ public class PedidoController {
         return  ResponseEntity.ok(pedidoService.atualizarStatus(id));
     }
 
-    @GetMapping("/cliente/{id}")
-    public List<Pedido> listarPorCliente(@PathVariable Long id){
-        return pedidoService.listarPorCliente(id);
+    @GetMapping("/cliente/{clienteId}")
+    public ResponseEntity<List<PedidoResponseDTO>> listarItensPorCliente(@PathVariable Long clienteId){
+        return ResponseEntity.ok(pedidoService.listarItensPorCliente(clienteId));
+    }
+
+    @PutMapping("/{id}/cancelar")
+    public ResponseEntity<PedidoResponseDTO> cancelarPedido(@PathVariable Long id){
+        return ResponseEntity.ok(pedidoService.cancelarPedido(id));
     }
 
 }

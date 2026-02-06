@@ -17,7 +17,7 @@ public interface PedidoRepository extends JpaRepository<Pedido, Long> {
 
 
     @Query("""
-        SELECT DISTINCT P     
+        SELECT DISTINCT p     
         FROM Pedido p
         JOIN FETCH p.cliente
         JOIN FETCH p.restaurante

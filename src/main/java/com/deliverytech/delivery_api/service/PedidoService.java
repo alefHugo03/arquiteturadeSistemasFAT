@@ -86,9 +86,9 @@ public class PedidoService {
             Produto produto = produtoRepository.findById(itemDTO.getProdutoId())
                 .orElseThrow(()-> new EntityNotFoundException("Produto não encontrado."));
 
-            if(!produto.getRestaurante().getId().equals(restaurante.getId())){
+            /*if(!produto.getRestaurante().getId().equals(restaurante.getId())){
                 throw new BusinessException("Produto " + produto.getNome() + " não pertence ao restaurante do pedido.");
-            }
+            } */
 
             if(!produto.isDisponivel()){
                 throw new BusinessException("Produto " + produto.getNome() + " não está disponível para venda.");
@@ -168,7 +168,8 @@ public class PedidoService {
         }
 
         pedido.setStatus(StatusPedidos.CANCELADO);
-        return toResponseDTO(pedido);
+        Pedido salvo = pedidoRepository.save(pedido);
+        return toResponseDTO(salvo);
     }
 
     /* public ItemPedido adicionarItem(Long pedidoId, Long produtoId, Integer quantidade){
