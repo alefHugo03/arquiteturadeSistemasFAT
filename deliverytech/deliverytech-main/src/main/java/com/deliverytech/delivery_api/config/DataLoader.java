@@ -168,6 +168,9 @@ public class DataLoader {
             itemPedidoRepository.saveAll(itensPedidos);
             System.out.println("Itens Pedidos");
 
+
+            System.out.println("Dados carregados com sucesso!!");
+
         };
     }
 }

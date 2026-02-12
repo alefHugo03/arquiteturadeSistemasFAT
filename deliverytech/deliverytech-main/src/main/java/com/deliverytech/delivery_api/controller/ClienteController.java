@@ -59,13 +59,13 @@ public class ClienteController {
         return service.atualizar(id, dados);
     }
     
-    @DeleteMapping("/desativar/{id}")
+    @DeleteMapping("/{id}")
     public ResponseEntity<Void> desativar(@NonNull @PathVariable Long id){
         service.desativar(id);
         return ResponseEntity.noContent().build();
     }
 
-    @PutMapping("/desativar/{id}")
+    @PutMapping("/ativar/{id}")
     public ResponseEntity<Void> ativar(@NonNull @PathVariable Long id){
         service.ativar(id);
         return ResponseEntity.noContent().build();

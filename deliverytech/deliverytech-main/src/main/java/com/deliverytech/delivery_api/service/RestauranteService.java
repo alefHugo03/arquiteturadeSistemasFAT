@@ -1,9 +1,15 @@
 package com.deliverytech.delivery_api.service;
 
+import java.math.BigDecimal;
 import java.util.List;
 
+import com.deliverytech.delivery_api.dto.requests.RestauranteDTO;
+import com.deliverytech.delivery_api.dto.responses.RestauranteResponseDTO;
+import com.deliverytech.delivery_api.exception.BusinessException;
+import jakarta.transaction.Transactional;
 import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
+import org.modelmapper.ModelMapper;
 
 import com.deliverytech.delivery_api.model.Restaurante;
 import com.deliverytech.delivery_api.repository.RestauranteRepository;
@@ -11,14 +17,23 @@ import com.deliverytech.delivery_api.repository.RestauranteRepository;
 @Service
 public class RestauranteService {
     private final RestauranteRepository repository;
+    private final ModelMapper modelMapper;
 
-    public RestauranteService(RestauranteRepository repository){
+    public RestauranteService(RestauranteRepository repository, ModelMapper modelMapper) {
         this.repository = repository;
+        this.modelMapper = modelMapper;
     }
+    @Transactional
+    public RestauranteResponseDTO cadastrar(RestauranteDTO dto){
+        if(repository.existsByNome(dto.getNome())){
+            throw new BusinessException("Restaurante com esse nome já cadastrado.");
+        }
 
-    public Restaurante cadastrar(Restaurante dados){
-        dados.setAtivo(true);
-        return repository.save(dados);
+        Restaurante r = modelMapper.map(dto, Restaurante.class);
+        r.setAtivo(true);
+        r.setAvaliacao(BigDecimal.ZERO);
+        Restaurante salvo = repository.save(r);
+        return modelMapper.map(salvo, RestauranteResponseDTO.class);
     }
 
     public List<Restaurante> listarAtivos(){
@@ -38,7 +53,5 @@ public class RestauranteService {
         Restaurante restaurante =  buscarPorId(id);
         restaurante.setAtivo(false);
         repository.save(restaurante);
-    } 
-
-    
+    }
 }

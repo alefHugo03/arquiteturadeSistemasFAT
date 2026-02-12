@@ -55,7 +55,8 @@ public class ItemPedidoService {
         
         repository.save(item);
 
-        pedido.setValorTotal(pedido.getValorTotal().add(subtotal));
+        BigDecimal totalAtual = pedido.getValorTotal() != null ? pedido.getValorTotal() : BigDecimal.ZERO;
+        pedido.setValorTotal(totalAtual.add(subtotal));
         pedidoRepository.save(pedido);
 
         return item;

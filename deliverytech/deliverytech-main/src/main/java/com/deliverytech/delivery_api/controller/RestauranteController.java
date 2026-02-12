@@ -3,6 +3,8 @@ package com.deliverytech.delivery_api.controller;
 import java.util.List;
 import java.util.Map;
 
+import com.deliverytech.delivery_api.dto.requests.RestauranteDTO;
+import com.deliverytech.delivery_api.dto.responses.RestauranteResponseDTO;
 import org.springframework.http.ResponseEntity;
 import org.springframework.lang.NonNull;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -36,7 +38,7 @@ public class RestauranteController {
     }
 
     @PostMapping
-    public ResponseEntity<Restaurante> cadastrar(@RequestBody Restaurante dados){
+    public ResponseEntity<RestauranteResponseDTO> cadastrar(@RequestBody RestauranteDTO dados){
         return ResponseEntity.status(201).body(service.cadastrar(dados));
     }
 
