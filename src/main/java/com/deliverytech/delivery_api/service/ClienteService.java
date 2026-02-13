@@ -5,25 +5,25 @@ import java.util.List;
 
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.deliverytech.delivery_api.dto.requests.ClienteDTO;
 import com.deliverytech.delivery_api.dto.responses.ClienteResponseDTO;
 import com.deliverytech.delivery_api.exceptions.BusinessException;
 import com.deliverytech.delivery_api.exceptions.EntityNotFoundException;
-/* import com.deliverytech.delivery_api.config.ModelMapperConfig;
- */import com.deliverytech.delivery_api.model.Cliente;
+import com.deliverytech.delivery_api.model.Cliente;
 import com.deliverytech.delivery_api.repository.ClienteRepository;
 
-import jakarta.transaction.Transactional;
 
 
 
-
-
+/**
+ * Serviço responsável pelo gerenciamento de Clientes.
+ */
 @Service
 @Transactional
 public class ClienteService {
-    private ClienteRepository repository;
+    private final ClienteRepository repository;
     private final ModelMapper mapper;
 
     public ClienteService(ClienteRepository repository, ModelMapper mapper){
@@ -31,7 +31,12 @@ public class ClienteService {
         this.mapper = mapper;
     }
 
-    
+    /**
+     * Cadastra um novo cliente.
+     *
+     * @param dto Dados do cliente.
+     * @return DTO do cliente cadastrado.
+     */
     public ClienteResponseDTO cadastrar(ClienteDTO dto){
         if( repository.existsByEmail(dto.getEmail())){
             throw new BusinessException("E-mail já cadastrado.");
@@ -48,7 +53,11 @@ public class ClienteService {
     }
 
 
-
+    /**
+     * Lista todos os clientes ativos.
+     *
+     * @return Lista de clientes.
+     */
     public List<ClienteResponseDTO> listarAtivos(){
         return repository.findByAtivoTrue()
         .stream()
@@ -56,7 +65,12 @@ public class ClienteService {
         .toList();
     }
 
-
+    /**
+     * Busca clientes por parte do nome.
+     *
+     * @param nome Nome ou parte do nome.
+     * @return Lista de clientes encontrados.
+     */
     public List<ClienteResponseDTO> buscarPorNome(String nome){
         return repository.findByNomeContainingIgnoreCase(nome)
         .stream()
@@ -64,22 +78,46 @@ public class ClienteService {
         .toList();
     }
 
+    /**
+     * Busca um cliente pelo ID.
+     *
+     * @param id ID do cliente.
+     * @return DTO do cliente.
+     */
     public ClienteResponseDTO buscarPorId(Long id){
         Cliente cliente = repository.findById(id)
             .orElseThrow(()-> new EntityNotFoundException("Cliente não encontrado"));
             return mapper.map(cliente, ClienteResponseDTO.class);
     }
 
- /*    public Cliente atualizar(Long id, Cliente dadosAtualizados){
-        Cliente cliente = buscarPorId(id);
+    /**
+     * Atualiza os dados de um cliente existente.
+     *
+     * @param id ID do cliente.
+     * @param dto Novos dados do cliente.
+     * @return DTO do cliente atualizado.
+     */
+    public ClienteResponseDTO atualizar(Long id, ClienteDTO dto){
+        Cliente cliente = repository.findById(id)
+            .orElseThrow(()-> new EntityNotFoundException("Cliente não encontrado"));
 
-        cliente.setNome(dadosAtualizados.getNome());
-        cliente.setEmail(dadosAtualizados.getEmail());
-        cliente.setTelefone(dadosAtualizados.getTelefone());
-        cliente.setEndereco(dadosAtualizados.getEndereco());
-        return repository.save(cliente);
-    } */
+        if (!cliente.getEmail().equals(dto.getEmail()) && repository.existsByEmail(dto.getEmail())) {
+            throw new BusinessException("E-mail já cadastrado.");
+        }
 
+        cliente.setNome(dto.getNome());
+        cliente.setEmail(dto.getEmail());
+        cliente.setTelefone(dto.getTelefone());
+        cliente.setEndereco(dto.getEndereco());
+        
+        Cliente salvo = repository.save(cliente);
+        return mapper.map(salvo, ClienteResponseDTO.class);
+    }
+
+    /**
+     * Ativa ou inativa um cliente (Toggle).
+     * @param id ID do cliente.
+     */
     @Transactional
     public ClienteResponseDTO toggleAtivo(Long id){
         Cliente cliente = repository.findById(id)

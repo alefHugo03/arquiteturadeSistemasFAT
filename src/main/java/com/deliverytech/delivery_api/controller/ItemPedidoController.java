@@ -2,12 +2,13 @@ package com.deliverytech.delivery_api.controller;
 
 import java.util.List;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.deliverytech.delivery_api.model.ItemPedido;
+import com.deliverytech.delivery_api.dto.responses.ItemPedidoResponseDTO;
 import com.deliverytech.delivery_api.service.ItemPedidoService;
 
 
@@ -23,8 +24,8 @@ public class ItemPedidoController {
     
 
     @GetMapping("/pedido/{pedidoId}")
-    public List<ItemPedido> listarPorPedido(@PathVariable Long pedidoId){
-        return service.listarPorPedido(pedidoId);
+    public ResponseEntity<List<ItemPedidoResponseDTO>> listarPorPedido(@PathVariable Long pedidoId){
+        return ResponseEntity.ok(service.listarPorPedido(pedidoId));
     }
 
     

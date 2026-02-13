@@ -2,6 +2,7 @@ package com.deliverytech.delivery_api.controller;
 
 import java.util.List;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -18,12 +19,12 @@ public class RelatorioController {
     private final RelatorioService service;
 
     @GetMapping("/total-vendas-por-restaurante")
-    public List<TotalVendasPorRestauranteDTO> totalVendasPorRestaurante(){
-        return service.totalVendasPorRestaurante();
+    public ResponseEntity<List<TotalVendasPorRestauranteDTO>> totalVendasPorRestaurante(){
+        return ResponseEntity.ok(service.totalVendasPorRestaurante());
     }
 
     @GetMapping("/ranking-clientes")
-    public List<Object[]> rankingClientes(){
-        return service.rankingClientes();
+    public ResponseEntity<List<Object[]>> rankingClientes(){
+        return ResponseEntity.ok(service.rankingClientes());
     }
 }

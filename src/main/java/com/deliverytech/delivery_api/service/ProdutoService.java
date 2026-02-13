@@ -15,8 +15,11 @@ import com.deliverytech.delivery_api.model.Restaurante;
 import com.deliverytech.delivery_api.repository.ProdutoRepository;
 import com.deliverytech.delivery_api.repository.RestauranteRepository;
 
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Serviço responsável pelo gerenciamento de Produtos.
+ */
 @Service
 public class ProdutoService {
     private final ProdutoRepository produtoRepository;
@@ -38,6 +41,13 @@ public class ProdutoService {
     }
 
 
+    /**
+     * Cadastra um novo produto em um restaurante.
+     *
+     * @param restauranteId ID do restaurante.
+     * @param produto Dados do produto.
+     * @return DTO do produto cadastrado.
+     */
     @Transactional
     public ProdutoResponseDTO cadastrar(Long restauranteId, ProdutoDTO produto){
         if(produto.getPreco() == null ||  produto.getPreco().compareTo(BigDecimal.ZERO) <= 0){
@@ -60,6 +70,12 @@ public class ProdutoService {
     }
 
 
+    /**
+     * Lista produtos disponíveis de um restaurante.
+     *
+     * @param restauranteId ID do restaurante.
+     * @return Lista de produtos.
+     */
     public List<ProdutoResponseDTO> listarPorRestaurante(Long restauranteId){
         if(!restauranteRepository.existsById(restauranteId)){
             throw new EntityNotFoundException("Restaurante não localizado.");
@@ -74,6 +90,12 @@ public class ProdutoService {
     }
 
 
+    /**
+     * Busca um produto pelo ID.
+     *
+     * @param id ID do produto.
+     * @return DTO do produto.
+     */
     public ProdutoResponseDTO buscarPorId(Long id) {
         Produto p =  produtoRepository.findById(id)
             .orElseThrow(() -> new EntityNotFoundException("Produto não encontrado"));
@@ -81,6 +103,12 @@ public class ProdutoService {
     }
 
 
+    /**
+     * Alterna a disponibilidade de um produto (Disponível/Indisponível).
+     *
+     * @param produtoId ID do produto.
+     * @return DTO do produto atualizado.
+     */
     public ProdutoResponseDTO toggleDisponibilidade(Long produtoId){
         Produto produto = produtoRepository.findById(produtoId)
         .orElseThrow(()-> new EntityNotFoundException("Produto não encontrado"));

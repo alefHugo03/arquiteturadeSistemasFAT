@@ -46,8 +46,8 @@ public class RestauranteController {
     }
     
     @GetMapping("/categoria")
-    public List<RestauranteResponseDTO> buscarPorCategoria(@RequestParam String categoria){
-        return service.buscarPorCategoria(categoria);
+    public ResponseEntity<List<RestauranteResponseDTO>> buscarPorCategoria(@RequestParam String categoria){
+        return ResponseEntity.ok(service.buscarPorCategoria(categoria));
     }
 
 

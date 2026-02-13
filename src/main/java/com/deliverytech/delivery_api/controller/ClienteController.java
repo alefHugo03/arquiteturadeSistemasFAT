@@ -37,13 +37,13 @@ public class ClienteController {
     }
 
     @GetMapping("/listar")
-    public List<ClienteResponseDTO> listar() {
-        return service.listarAtivos();
+    public ResponseEntity<List<ClienteResponseDTO>> listar() {
+        return ResponseEntity.ok(service.listarAtivos());
     }
 
     @GetMapping("/{id}")
-    public ClienteResponseDTO buscar(@PathVariable Long id){
-        return service.buscarPorId(id);
+    public ResponseEntity<ClienteResponseDTO> buscar(@PathVariable Long id){
+        return ResponseEntity.ok(service.buscarPorId(id));
     }
 
 /*     @PutMapping("/{id}")

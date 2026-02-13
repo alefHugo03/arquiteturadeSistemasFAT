@@ -1,10 +1,10 @@
 package com.deliverytech.delivery_api.service;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.modelmapper.ModelMapper;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,22 +25,17 @@ import com.deliverytech.delivery_api.repository.PedidoRepository;
 import com.deliverytech.delivery_api.repository.ProdutoRepository;
 import com.deliverytech.delivery_api.repository.RestauranteRepository;
 
+
+/**
+ * Serviço responsável pelo gerenciamento de Pedidos.
+ */
 @Service
 public class PedidoService {
-    @Autowired
-    private PedidoRepository pedidoRepository;
-
-    @Autowired
-    private ClienteRepository clienteRepository;
-
-    @Autowired
-    private RestauranteRepository restauranteRepository;
-
-    @Autowired
-    private ItemPedidoRepository itemPedidoRepository;
-
-    @Autowired
-    private ProdutoRepository produtoRepository;
+    private final PedidoRepository pedidoRepository;
+    private final ClienteRepository clienteRepository;
+    private final RestauranteRepository restauranteRepository;
+    private final ItemPedidoRepository itemPedidoRepository;
+    private final ProdutoRepository produtoRepository;
 
     private final ModelMapper mapper;
 
@@ -58,8 +53,14 @@ public class PedidoService {
         this.mapper = mapper;
     }
 
+    /**
+     * Cria um novo pedido para um cliente em um restaurante específico.
+     *
+     * @param dto Dados do pedido (cliente, restaurante, itens).
+     * @return DTO do pedido criado com status PENDENTE.
+     */
     @Transactional
-    public PedidoResponseDTO criarPedido( PedidoDTO dto){
+    public PedidoResponseDTO criarPedido(PedidoDTO dto){
         Cliente cliente = clienteRepository.findById(dto.getClienteId())
             .orElseThrow(()-> new EntityNotFoundException("Cliente não encontrado."));
 
@@ -79,6 +80,7 @@ public class PedidoService {
         entradaPedido.setRestaurante(restaurante);
         entradaPedido.setStatus(StatusPedidos.PENDENTE);
         entradaPedido.setEnderecoEntrega(dto.getEnderecoEntrega());
+        entradaPedido.setItens(new ArrayList<>());
 
         BigDecimal total = BigDecimal.ZERO;
 
@@ -86,9 +88,9 @@ public class PedidoService {
             Produto produto = produtoRepository.findById(itemDTO.getProdutoId())
                 .orElseThrow(()-> new EntityNotFoundException("Produto não encontrado."));
 
-            /*if(!produto.getRestaurante().getId().equals(restaurante.getId())){
+            if(!produto.getRestaurante().getId().equals(restaurante.getId())){
                 throw new BusinessException("Produto " + produto.getNome() + " não pertence ao restaurante do pedido.");
-            } */
+            }
 
             if(!produto.isDisponivel()){
                 throw new BusinessException("Produto " + produto.getNome() + " não está disponível para venda.");
@@ -117,6 +119,12 @@ public class PedidoService {
         return toResponseDTO(salvo);
     }
 
+    /**
+     * Confirma um pedido que estava pendente.
+     *
+     * @param pedidoId ID do pedido.
+     * @return DTO do pedido atualizado.
+     */
     @Transactional
     public PedidoResponseDTO confirmarPedido(Long pedidoId){
         Pedido pedido = pedidoRepository.findById(pedidoId)
@@ -130,6 +138,12 @@ public class PedidoService {
         return toResponseDTO(pedido);
     }
 
+    /**
+     * Avança o status do pedido (CONFIRMADO -> PREPARANDO -> SAIU_PARA_ENTREGA -> ENTREGUE).
+     *
+     * @param pedidoId ID do pedido.
+     * @return DTO do pedido com novo status.
+     */
     @Transactional
     public PedidoResponseDTO atualizarStatus(Long pedidoId){
         Pedido pedido = pedidoRepository.findById(pedidoId)
@@ -150,6 +164,12 @@ public class PedidoService {
         return toResponseDTO(pedido);
     }
 
+    /**
+     * Lista itens de pedidos realizados por um cliente.
+     *
+     * @param clienteId ID do cliente.
+     * @return Lista de pedidos.
+     */
     @Transactional(readOnly = true)
     public List<PedidoResponseDTO> listarItensPorCliente(Long clienteId){
         return pedidoRepository.buscarItensPorClientes(clienteId)
@@ -158,6 +178,12 @@ public class PedidoService {
         .toList();
     }
 
+    /**
+     * Cancela um pedido, desde que ele não tenha sido entregue.
+     *
+     * @param pedidoId ID do pedido.
+     * @return DTO do pedido cancelado.
+     */
     @Transactional
     public PedidoResponseDTO cancelarPedido(Long pedidoId){
         Pedido pedido = pedidoRepository.findById(pedidoId)
@@ -172,27 +198,4 @@ public class PedidoService {
         return toResponseDTO(salvo);
     }
 
-    /* public ItemPedido adicionarItem(Long pedidoId, Long produtoId, Integer quantidade){
-        Pedido pedido = pedidoRepository.findById(pedidoId)
-        .orElseThrow(()-> new IllegalArgumentException("Pedido não encontrado."));
-
-        Produto produto = produtoRepository.findById(produtoId)
-            .orElseThrow(()-> new IllegalArgumentException("Produto não encontrado."));
-
-        ItemPedido item = new ItemPedido();
-        item.setPedido(pedido);
-        item.setProduto(produto);
-        item.setQuantidade(quantidade);
-        item.setPrecoUnitario(produto.getPreco());
-
-        BigDecimal subtotal = produto.getPreco()
-            .multiply(BigDecimal.valueOf(quantidade));
-        item.setSubtotal(subtotal);
-        itemPedidoRepository.save(item);
-
-        pedido.setValorTotal(pedido.getValorTotal().add(subtotal));
-        pedidoRepository.save(pedido);
-
-        return item;
-    } */
 }
